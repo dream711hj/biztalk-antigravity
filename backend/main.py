@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -5,9 +6,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from routers import convert
+# Vercel 등 프로젝트 루트 기준으로 실행될 때도 backend 내부 모듈을 찾을 수 있도록 경로 추가
+BACKEND_DIR = Path(__file__).resolve().parent
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
-FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+from routers import convert  # noqa: E402
+
+FRONTEND_DIR = BACKEND_DIR.parent / "frontend"
 
 app = FastAPI(title="업무 말투 변환기 API")
 
